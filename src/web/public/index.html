@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6ead9" />
+  <title id="pageTitle">MingLi — ask 命理先生</title>
+  <meta id="metaDescription" name="description" content="Talk with MingLi about BaZi, Zi Wei and your birth chart." />
+  <meta id="metaOgTitle" property="og:title" content="MingLi — ask 命理先生" />
+  <meta id="metaOgDescription" property="og:description" content="Talk with MingLi about BaZi, Zi Wei and your birth chart." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Noto+Serif+SC:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="chat-app-body">
+  <div class="chat-app">
+    <header class="app-bar">
+      <div class="app-brand">
+        <span class="app-mark" aria-hidden="true">命</span>
+        <div>
+          <strong>MingLi</strong>
+          <span data-i18n="chat.agentStatus">命理先生</span>
+        </div>
+      </div>
+      <div class="app-actions">
+        <button type="button" class="tool-button" id="chartToolButton" data-i18n="calculator.button">Chart</button>
+        <button type="button" class="tool-button" id="phoneButton" data-i18n="mobile.button">Phone</button>
+        <div class="lang-toggle" role="group" aria-label="Language" data-i18n-aria-label="lang.toggleLabel">
+          <button type="button" class="lang-option" id="langButtonEn" aria-pressed="true">EN</button>
+          <button type="button" class="lang-option" id="langButtonZh" aria-pressed="false">中文</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="conversation" id="chatSection" aria-labelledby="chatHeading">
+      <div class="conversation-inner">
+        <h1 id="chatHeading" class="sr-only" data-i18n="chat.heading">Ask 命理先生</h1>
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-relevant="additions text">
+          <section class="chat-empty" id="chatEmpty">
+            <span class="welcome-glyph" aria-hidden="true">命</span>
+            <h2 data-i18n="chat.welcome">How can I help you read your path?</h2>
+            <p data-i18n="chat.empty">Ask about BaZi, Zi Wei, timing, relationships, career, or generate your chart for a personal reading.</p>
+            <div class="chat-suggestions" id="chatSuggestions">
+              <button type="button" class="prompt-chip" data-prompt-key="chat.prompt.full" data-i18n="chat.prompt.full">Read my birth chart</button>
+              <button type="button" class="prompt-chip" data-prompt-key="chat.prompt.today" data-i18n="chat.prompt.today">What is active today?</button>
+              <button type="button" class="prompt-chip" data-prompt-key="chat.prompt.career" data-i18n="chat.prompt.career">Ask about career</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="composer-area">
+      <form class="chat-form" id="chatForm">
+        <label class="sr-only" for="chatInput" data-i18n="chat.inputLabel">Message 命理先生</label>
+        <textarea id="chatInput" rows="1" maxlength="20000" required data-i18n-placeholder="chat.placeholder" placeholder="Message 命理先生…"></textarea>
+        <div class="composer-bar">
+          <button type="button" class="composer-tool" id="composerChartButton" aria-label="Open birth chart calculator" data-i18n-aria-label="calculator.openLabel">+</button>
+          <div class="model-picker" id="modelPicker">
+            <button type="button" class="model-trigger" id="modelTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="modelMenu" data-i18n-aria-label="model.triggerLabel" aria-label="Choose model">
+              <span class="model-trigger-text"><span class="model-trigger-provider" id="modelTriggerProvider" hidden></span><span class="model-trigger-name" id="modelTriggerName">Default</span></span>
+              <span class="model-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="model-menu" id="modelMenu" role="menu" hidden>
+              <div class="model-menu-layer" id="modelProviderLayer">
+                <p class="model-menu-title" data-i18n="model.providerHeading">Provider</p>
+                <div class="model-menu-list" id="modelProviderList"></div>
+              </div>
+              <div class="model-menu-layer" id="modelListLayer" hidden>
+                <button type="button" class="model-menu-back" id="modelBackButton"><span class="model-back-caret" aria-hidden="true">‹</span><span id="modelBackLabel"></span></button>
+                <div class="model-menu-list" id="modelList"></div>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="chat-send" id="chatSendButton" aria-label="Send" data-i18n-aria-label="chat.send">↑</button>
+        </div>
+      </form>
+      <p class="chat-privacy" data-i18n="chat.privacy">Take what resonates, and use your own judgment for important decisions.</p>
+    </footer>
+  </div>
+
+  <dialog id="calculatorDialog" class="tool-dialog calculator-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="dialog-eyebrow" data-i18n="calculator.eyebrow">Your birth details</p>
+        <h2 data-i18n="calculator.label">Birth chart calculator</h2>
+        <p data-i18n="calculator.hint">Calculate BaZi and Zi Wei facts, then use them in chat.</p>
+      </div>
+      <button type="button" class="dialog-close" id="closeCalculatorButton" aria-label="Close" data-i18n-aria-label="dialog.close">×</button>
+    </div>
+    <form id="chart-form" class="form-card calculator-form" novalidate>
+      <div class="field-row primary-fields">
+        <div class="field"><label for="date" data-i18n="form.date.label">Birth date</label><input type="date" id="date" name="date" min="1900-01-31" max="2100-12-31" required /></div>
+        <div class="field"><label for="time" data-i18n="form.time.label">Birth time</label><input type="time" id="time" name="time" required /></div>
+      </div>
+      <div class="field birthplace-field">
+        <label for="birthplace" data-i18n="form.birthplace.label">Birthplace (optional)</label>
+        <div class="place-search-wrap">
+          <input type="search" id="birthplace" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="birthplaceResults" data-i18n-placeholder="form.birthplace.placeholder" placeholder="City, state or country" />
+          <span class="place-search-spinner" id="birthplaceSpinner" hidden aria-hidden="true"></span>
+          <div class="place-results" id="birthplaceResults" role="listbox" hidden></div>
+        </div>
+        <p class="field-hint" id="birthplaceHint" data-i18n="form.birthplace.hint">Select a city to enable true solar time. Search is provided by Open-Meteo.</p>
+        <div class="selected-place" id="selectedPlace" hidden><span id="selectedPlaceLabel"></span><button type="button" id="clearBirthplaceButton" data-i18n="form.birthplace.clear">Clear</button></div>
+      </div>
+      <fieldset class="field gender-field">
+        <legend data-i18n="form.gender.legend">Gender</legend>
+        <div class="segmented" role="radiogroup" aria-label="Gender" data-i18n-aria-label="form.gender.groupLabel">
+          <label class="segmented-option"><input type="radio" name="gender" value="female" required /><span data-i18n="form.gender.female">Female</span></label>
+          <label class="segmented-option"><input type="radio" name="gender" value="male" required /><span data-i18n="form.gender.male">Male</span></label>
+        </div>
+      </fieldset>
+      <details class="advanced disclosure">
+        <summary><span class="disclosure-marker" aria-hidden="true"></span><span class="disclosure-text"><span class="disclosure-label" data-i18n="advanced.label">Advanced</span><span class="disclosure-hint" data-i18n="advanced.hint">晚子时 and Zi Wei conventions</span></span></summary>
+        <div class="advanced-body">
+          <p class="advanced-hint" data-i18n="advanced.intro">Optional calculation conventions.</p>
+          <div class="field-row">
+            <div class="field"><label for="longitude" data-i18n="advanced.longitude.label">Manual longitude override (°E)</label><input type="number" id="longitude" name="longitude" step="0.0001" min="-180" max="180" data-i18n-placeholder="advanced.longitude.placeholder" /></div>
+            <div class="field"><label for="utcOffset" data-i18n="advanced.utcOffset.label">Manual UTC offset override</label><input type="number" id="utcOffset" name="utcOffset" step="0.25" min="-12" max="14" data-i18n-placeholder="advanced.utcOffset.placeholder" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="ziHourRule" data-i18n="advanced.ziHourRule.label">晚子时 rule</label><select id="ziHourRule" name="ziHourRule"><option value="next-day" selected data-i18n="advanced.ziHourRule.nextDay">Roll to next day</option><option value="same-day" data-i18n="advanced.ziHourRule.sameDay">Keep civil date</option></select></div>
+            <div class="field"><label for="ziweiAlgorithm" data-i18n="advanced.ziweiAlgorithm.label">Zi Wei star placement</label><select id="ziweiAlgorithm" name="ziweiAlgorithm"><option value="default" selected data-i18n="advanced.ziweiAlgorithm.default">Common / default</option><option value="zhongzhou" data-i18n="advanced.ziweiAlgorithm.zhongzhou">Zhongzhou school</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="yearDivide" data-i18n="advanced.yearDivide.label">Zi Wei year boundary</label><select id="yearDivide" name="yearDivide"><option value="normal" selected data-i18n="advanced.yearDivide.normal">Lunar new year</option><option value="exact" data-i18n="advanced.yearDivide.exact">Start of Spring</option></select></div>
+            <label class="checkbox-field"><input type="checkbox" id="fixLeap" name="fixLeap" checked /><span data-i18n="advanced.fixLeap.label">Adjust leap-month dates</span></label>
+          </div>
+        </div>
+      </details>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="submit-button" id="submit-button"><span class="submit-label" data-i18n="form.submit">Calculate chart</span></button>
+    </form>
+  </dialog>
+
+  <dialog id="resultDialog" class="tool-dialog result-dialog">
+    <div class="dialog-header result-dialog-header">
+      <div><p class="dialog-eyebrow" data-i18n="calculator.resultEyebrow">Your chart at a glance</p><h2 data-i18n="calculator.resultHeading">Your birth chart</h2></div>
+      <button type="button" class="dialog-close" id="closeResultButton" aria-label="Close" data-i18n-aria-label="dialog.close">×</button>
+    </div>
+    <section id="result" class="result" hidden aria-live="polite">
+      <div class="identity-card card">
+        <div class="identity-glyph"><span id="dayMasterGlyph" class="glyph"></span><p id="dayMasterLabel" class="glyph-label"></p><p class="glyph-caption" data-i18n="identity.dayMasterCaption">日主 Day Master</p></div>
+        <dl class="identity-facts"><div class="fact"><dt data-i18n="identity.zodiacLabel">生肖 Zodiac</dt><dd id="zodiacFact"></dd></div><div class="fact"><dt id="archetypeTitle">命宫 Core archetype</dt><dd id="archetypeFact"></dd></div></dl>
+        <p id="archetypeNote" class="identity-note"></p>
+        <div class="element-balance"><h2 data-i18n="identity.elementBalanceHeading">五行 Element balance</h2><div id="elementBar" class="element-bar" role="img"></div><ul id="elementLegend" class="element-legend"></ul></div>
+        <div class="today-section" id="todaySection" hidden><h2 data-i18n="today.heading">Today 今日</h2><p class="today-date" id="todayDate"></p><div class="today-stems-row"><div class="today-cell"><p class="phase-kicker" data-i18n="today.dailyKicker">流日 Day</p><p id="todayDaily" class="phase-value"></p></div><div class="today-cell"><p class="phase-kicker" data-i18n="today.monthlyKicker">流月 Month</p><p id="todayMonthly" class="phase-value"></p></div><div class="today-cell"><p class="phase-kicker" data-i18n="today.yearlyKicker">流年 Year</p><p id="todayYearly" class="phase-value"></p></div></div><p class="today-mutagen-heading" data-i18n="today.mutagenHeading">今日四化</p><div id="todayMutagenGrid" class="today-mutagen-grid"></div><p class="today-note" data-i18n="today.note">These are today's key movements in your chart. Ask 命理先生 to explore what they may mean for you.</p></div>
+        <div class="phase-section"><h2 data-i18n="identity.phaseHeading">Where you are now</h2><div class="phase-grid"><div class="phase-card"><p class="phase-kicker" data-i18n="identity.baziPhaseKicker">大运</p><p id="baziPhase" class="phase-value"></p></div><div class="phase-card"><p class="phase-kicker" data-i18n="identity.ziweiPhaseKicker">大限</p><p id="ziweiPhase" class="phase-value"></p></div></div></div>
+      </div>
+      <div class="result-actions"><button type="button" id="createImageButton" class="ghost-button" data-i18n="share.imageButton">Create image</button><button type="button" id="useChartButton" class="submit-button compact-submit" data-i18n="calculator.useInChat">Use in chat</button></div>
+      <details class="full-chart card disclosure"><summary><span class="disclosure-marker" aria-hidden="true"></span><span class="disclosure-text"><span class="disclosure-label" data-i18n="fullChart.label">Full chart</span><span class="disclosure-hint" data-i18n="fullChart.hint">Four pillars &amp; 12 palaces</span></span></summary><div class="full-chart-body"><h2 data-i18n="fullChart.pillarsHeading">Four Pillars</h2><div class="table-scroll"><table id="pillarsTable"></table></div><h2 data-i18n="fullChart.palacesHeading">12 Palaces</h2><div class="table-scroll"><table id="palacesTable"></table></div></div></details>
+      <div class="cta-install visually-hidden"><code id="installCommand">git clone https://github.com/zchu13/MingLi.git &amp;&amp; cd MingLi &amp;&amp; bun install &amp;&amp; opencode</code><button type="button" id="copyInstallButton">Copy</button></div>
+    </section>
+  </dialog>
+
+  <dialog id="cardDialog" class="card-dialog"><img id="cardPreviewImg" class="card-preview-img" alt="Your MingLi chart card" data-i18n-alt="dialog.previewAlt" /><div class="dialog-actions"><button type="button" id="saveImageButton" class="ghost-button" data-i18n="dialog.saveImage">Save image</button><button type="button" id="shareImageButton" class="ghost-button" hidden data-i18n="dialog.shareImage">Share image</button><button type="button" id="closeDialogButton" class="ghost-button ghost-button-muted" data-i18n="dialog.close">Close</button></div></dialog>
+  <dialog id="phoneDialog" class="phone-dialog"><p class="dialog-eyebrow" data-i18n="mobile.eyebrow">Private local access</p><h2 data-i18n="mobile.heading">Open MingLi on your phone</h2><p data-i18n="mobile.intro">Scan this one-time code on the same local network. Desktop stays active.</p><img id="phoneQr" class="phone-qr" alt="QR code for phone access" data-i18n-alt="mobile.qrAlt" /><a id="phoneUrl" class="phone-url" target="_blank" rel="noreferrer"></a><p id="phoneExpiry" class="phone-expiry"></p><div class="dialog-actions"><button type="button" id="stopPhoneButton" class="ghost-button" data-i18n="mobile.stop">Stop phone access</button><button type="button" id="closePhoneButton" class="ghost-button ghost-button-muted" data-i18n="dialog.close">Close</button></div></dialog>
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  <script src="/vendor/marked.js" defer></script><script src="/vendor/purify.js" defer></script><script src="/i18n.js" defer></script><script src="/app.js" defer></script>
+</body>
+</html>

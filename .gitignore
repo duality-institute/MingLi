@@ -1,0 +1,16 @@
+node_modules/
+.bazi/
+*.db
+!data/mingli.db
+*.db-shm
+*.db-wal
+.DS_Store
+.idea/
+.omo/
+.opencode/node_modules/
+.opencode/bun.lock
+opencode.jsonc
+
+books
+scripts/build/tessdata/
+.playwright-mcp/
